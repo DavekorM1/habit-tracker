@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Habit Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: #e8e8e8;
+            font-family: 'Verdana', Geneva, sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+        }
+
+
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background-color: #2a2a2a;
+            color: #e8e8e8;
+            border: 1px solid #444;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background-color: #333;
+            border-color: #666;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .month-display {
+            font-size: 18px;
+            font-weight: 300;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        /* Habits Configuration Panel */
+        .habits-panel {
+            background-color: #222;
+            margin-top: 30px;
+            padding: 30px;
+            border: 1px solid #333;
+            border-top: 1px solid #333;
+            padding-top: 30px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #999;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .habits-list {
+            display: flex;
+            flex-direction: row;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .habit-item {
+            display: grid;
+            grid-template-columns: 30px 1fr auto;
+            grid-template-rows: auto auto;
+            gap: 8px;
+            align-items: flex-start;
+            padding: 12px;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 2px;
+            min-width: 200px;
+        }
+
+        @media (max-width: 768px) {
+            .habit-item {
+                grid-template-columns: 30px 1fr;
+                gap: 8px;
+                min-width: 150px;
+                flex: 0 1 calc(50% - 8px);
+            }
+        }
+
+        .color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .color-dot:hover {
+            transform: scale(1.1);
+        }
+
+        .color-picker-hidden {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .habit-name-input {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #e8e8e8;
+            padding: 6px 8px;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .habit-name-input:focus {
+            outline: none;
+            border-color: #666;
+            background-color: #2a2a2a;
+        }
+
+        .habit-delete-btn {
+            background-color: transparent;
+            border: none;
+            color: #666;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: color 0.2s;
+        }
+
+        .habit-delete-btn:hover {
+            color: #e8e8e8;
+        }
+
+        @media (max-width: 768px) {
+            .habit-delete-btn {
+                display: none;
+            }
+        }
+
+        .add-habit-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 10px;
+            background-color: #2a2a2a;
+            color: #e8e8e8;
+            border: 1px solid #444;
+        }
+
+        /* Calendar View */
+        .calendar-panel {
+            background-color: #222;
+            padding: 30px;
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            order: -2;
+        }
+
+        .calendar-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            flex: 1;
+            padding: 20px;
+        }
+
+        .grid-calendar {
+            width: 94%;
+            max-width: 950px;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .weekday-header {
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #666;
+            padding: 10px 0;
+            font-weight: 300;
+            border-bottom: 1px solid #333;
+        }
+
+        .calendar-day {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 6px;
+            position: relative;
+            border-radius: 2px;
+            transition: background-color 0.2s;
+        }
+
+        .calendar-day:hover {
+            background-color: #252525;
+        }
+
+        .calendar-day.today {
+            background-color: #333;
+            border-color: #666;
+        }
+
+        .calendar-day.today:hover {
+            background-color: #3a3a3a;
+        }
+
+        .calendar-day.empty {
+            background-color: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        .calendar-day.empty:hover {
+            background-color: transparent;
+        }
+
+        .day-number {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .habit-dots-container {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            gap: 3px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .habit-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+        }
+
+        @media (max-width: 768px) {
+            .habit-dot {
+                width: 12px;
+                height: 12px;
+            }
+        }
+
+        .habit-dot:hover {
+            transform: scale(1.4);
+            filter: brightness(1.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .habit-dot.active {
+            box-shadow: 0 0 6px currentColor, inset 0 0 3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Stats Panel */
+        .stats-container {
+            margin-top: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            order: -1;
+        }
+
+        .stat-card {
+            background-color: #222;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 2px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 300;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 4px;
+            background-color: #333;
+            margin-top: 8px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 2px;
+            display: none;
+        }
+
+        .color-options.show {
+            display: grid;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.15);
+            border-color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #666;
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+
+
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 2px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Light Mode Theme */
+        body.light-mode {
+            background-color: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        body.light-mode .calendar-panel,
+        body.light-mode .habits-panel,
+        body.light-mode .stat-card,
+        body.light-mode .habit-item,
+        body.light-mode .color-options,
+        body.light-mode .legend {
+            background-color: #ffffff;
+            border-color: #ddd;
+        }
+
+        body.light-mode .calendar-day {
+            background-color: #ffffff;
+            border-color: #ddd;
+        }
+
+        body.light-mode .calendar-day:hover {
+            background-color: #f0f0f0;
+        }
+
+        body.light-mode .calendar-day.today {
+            background-color: #e0e0e0;
+            border-color: #bbb;
+        }
+
+        body.light-mode .calendar-day.today:hover {
+            background-color: #d0d0d0;
+        }
+
+        body.light-mode .weekday-header {
+            color: #666;
+            border-bottom-color: #ddd;
+        }
+
+        body.light-mode .day-number {
+            color: #666;
+        }
+
+        body.light-mode .habit-dot {
+            border-color: rgba(0, 0, 0, 0.2);
+        }
+
+        body.light-mode .habit-dot:hover {
+            border-color: rgba(0, 0, 0, 0.4);
+        }
+
+        body.light-mode .habit-dot.active {
+            box-shadow: 0 0 6px currentColor, inset 0 0 3px rgba(255, 255, 255, 0.5);
+        }
+
+        body.light-mode .stat-bar {
+            background-color: #ddd;
+        }
+
+        body.light-mode .section-title {
+            color: #666;
+            border-bottom-color: #ddd;
+        }
+
+        body.light-mode .habit-name-input {
+            background-color: #f0f0f0;
+            border-color: #ddd;
+            color: #1a1a1a;
+        }
+
+        body.light-mode .habit-name-input:focus {
+            background-color: #ffffff;
+            border-color: #bbb;
+        }
+
+        body.light-mode button {
+            background-color: #f0f0f0;
+            color: #1a1a1a;
+            border-color: #ddd;
+        }
+
+        body.light-mode button:hover {
+            background-color: #e0e0e0;
+            border-color: #bbb;
+        }
+
+        body.light-mode .empty-state {
+            color: #666;
+        }
+
+        body.light-mode header {
+            border-bottom-color: #ddd;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: fixed !important;
+            top: 20px;
+            right: 20px;
+            background-color: #2a2a2a;
+            color: #e8e8e8;
+            border: 1px solid #444;
+            padding: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 1000;
+        }
+
+        body.light-mode .theme-toggle {
+            background-color: #f0f0f0;
+            color: #1a1a1a;
+            border-color: #ddd;
+        }
+
+        body.light-mode .theme-toggle { position: fixed !important; top: 20px !important; right: 20px !important; }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .main-content {
+                gap: 20px;
+            }
+
+            .habits-panel,
+            .calendar-panel {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .stat-value {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+    <div class="container">
+        <header>
+            <div class="nav-controls">
+                <button id="prevBtn">← Previous</button>
+                <div class="month-display" id="monthDisplay">January 2026</div>
+                <button id="nextBtn">Next →</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Calendar View -->
+            <div class="calendar-panel">
+                <div class="section-title" id="calendarTitle">Calendar</div>
+                <div class="calendar-container">
+                    <div class="empty-state" id="emptyState">Add habits to get started</div>
+                    <div class="grid-calendar" id="gridCalendar" style="display: none;"></div>
+                </div>
+                <div class="legend" id="legend"></div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-container" id="statsContainer"></div>
+
+        <!-- Habits Configuration -->
+        <div class="habits-panel">
+            <div class="section-title">Habits</div>
+            <div class="habits-list" id="habitsList"></div>
+            <button class="add-habit-btn" id="addHabitBtn">+ Add Habit</button>
+            <div class="color-options" id="colorOptions"></div>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const COLORS = ['#FF0000', '#00CC00', '#0066FF', '#FF6600', '#9900FF', '#00CCFF', '#FF0077', '#00FF99', '#FF00FF'];
+
+        const STORAGE_KEY = 'habitTracker';
+        const THEME_KEY = 'habitTrackerTheme';
+
+        // State
+        let currentDate = new Date();
+        let habits = [];
+        let dailyData = {};
+        let isLightMode = false;
+
+        // Initialize
+        function init() {
+            loadData();
+            loadTheme();
+            renderHabits();
+            renderCalendar();
+            renderStats();
+            updateColorOptions();
+            setupEventListeners();
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            document.getElementById('prevBtn').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+                renderStats();
+            });
+
+            document.getElementById('nextBtn').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+                renderStats();
+            });
+
+            document.getElementById('addHabitBtn').addEventListener('click', addHabit);
+
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        }
+
+        // Data Management
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                const data = JSON.parse(stored);
+                habits = data.habits || [];
+                habits = habits.map((h, i) => ({ ...h, color: COLORS[i % COLORS.length] }));
+                dailyData = data.dailyData || {};
+            } else {
+                habits = [];
+                dailyData = {};
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ habits, dailyData }));
+        }
+
+        // Theme Management
+        function loadTheme() {
+            const stored = localStorage.getItem(THEME_KEY);
+            isLightMode = stored === 'light';
+            applyTheme();
+        }
+
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            applyTheme();
+            localStorage.setItem(THEME_KEY, isLightMode ? 'light' : 'dark');
+        }
+
+        function applyTheme() {
+            const body = document.body;
+            const toggleBtn = document.getElementById('themeToggle');
+
+            if (isLightMode) {
+                body.classList.add('light-mode');
+                toggleBtn.textContent = '☀️';
+            } else {
+                body.classList.remove('light-mode');
+                toggleBtn.textContent = '🌙';
+            }
+        }
+
+        function getMonthKey(date) {
+            return `${date.getFullYear()}-${date.getMonth()}-`;
+        }
+
+        function getDayKey(habitId, day) {
+            return `${getMonthKey(currentDate)}${habitId}-${day}`;
+        }
+
+        // Habit Management
+        function addHabit() {
+            const newHabit = {
+                id: Date.now(),
+                name: `Habit ${habits.length + 1}`,
+                color: COLORS[habits.length % COLORS.length]
+            };
+            habits.push(newHabit);
+            saveData();
+            renderHabits();
+            renderCalendar();
+            renderStats();
+        }
+
+        function deleteHabit(id) {
+            habits = habits.filter(h => h.id !== id);
+            Object.keys(dailyData).forEach(key => {
+                if (key.includes(`${id}-`)) {
+                    delete dailyData[key];
+                }
+            });
+            saveData();
+            renderHabits();
+            renderCalendar();
+            renderStats();
+        }
+
+        function updateHabitName(id, newName) {
+            const habit = habits.find(h => h.id === id);
+            if (habit) {
+                habit.name = newName || `Habit ${habits.indexOf(habit) + 1}`;
+                saveData();
+            }
+        }
+
+        function updateHabitColor(id, color) {
+            const habit = habits.find(h => h.id === id);
+            if (habit) {
+                habit.color = color;
+                saveData();
+                renderCalendar();
+            }
+        }
+
+        // Rendering
+        function renderHabits() {
+            const habitsList = document.getElementById('habitsList');
+            habitsList.innerHTML = '';
+
+            if (habits.length === 0) {
+                return;
+            }
+
+            habits.forEach(habit => {
+                const habitItem = document.createElement('div');
+                habitItem.className = 'habit-item';
+
+                const colorDot = document.createElement('div');
+                colorDot.className = 'color-dot';
+                colorDot.style.backgroundColor = habit.color;
+                colorDot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showColorPicker(habit.id, colorDot);
+                });
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'habit-name-input';
+                nameInput.value = habit.name;
+                nameInput.addEventListener('change', (e) => {
+                    updateHabitName(habit.id, e.target.value);
+                });
+
+                const streak = calculateStreak(habit.id);
+                const streakDiv = document.createElement('div');
+                streakDiv.style.fontSize = '12px';
+                streakDiv.style.color = '#999';
+                streakDiv.textContent = `Streak: ${streak}`;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'habit-delete-btn';
+                deleteBtn.textContent = '✕';
+                deleteBtn.addEventListener('click', () => deleteHabit(habit.id));
+
+                habitItem.appendChild(colorDot);
+                habitItem.appendChild(nameInput);
+                habitItem.appendChild(streakDiv);
+                habitItem.appendChild(deleteBtn);
+
+                habitsList.appendChild(habitItem);
+            });
+        }
+
+        function showColorPicker(habitId, colorDot) {
+            const colorOptions = document.getElementById('colorOptions');
+            colorOptions.innerHTML = '';
+            colorOptions.classList.remove('show');
+
+            COLORS.forEach(color => {
+                const colorOption = document.createElement('div');
+                colorOption.className = 'color-option';
+                colorOption.style.backgroundColor = color;
+                colorOption.addEventListener('click', () => {
+                    updateHabitColor(habitId, color);
+                    colorOptions.classList.remove('show');
+                    renderHabits();
+                });
+                colorOptions.appendChild(colorOption);
+            });
+
+            colorOptions.classList.add('show');
+        }
+
+        function updateColorOptions() {
+            const colorOptions = document.getElementById('colorOptions');
+            if (habits.length === 0) {
+                colorOptions.classList.remove('show');
+            }
+        }
+
+        function renderCalendar() {
+            const gridCalendar = document.getElementById('gridCalendar');
+            const emptyState = document.getElementById('emptyState');
+            const calendarTitle = document.getElementById('calendarTitle');
+
+            // Update calendar title with month and year
+            calendarTitle.textContent = currentDate.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric'
+            });
+
+            if (habits.length === 0) {
+                gridCalendar.style.display = 'none';
+                emptyState.style.display = 'block';
+                document.getElementById('legend').innerHTML = '';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            gridCalendar.style.display = 'grid';
+            gridCalendar.innerHTML = '';
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 = Sunday, 6 = Saturday
+
+            // Weekday headers
+            const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            weekdays.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'weekday-header';
+                header.textContent = day;
+                gridCalendar.appendChild(header);
+            });
+
+            // Empty cells for days before the month starts
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day empty';
+                gridCalendar.appendChild(emptyDay);
+            }
+
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+
+                // Highlight today's date
+                const today = new Date();
+                if (day === today.getDate() && 
+                    month === today.getMonth() && 
+                    year === today.getFullYear()) {
+                    dayCell.classList.add('today');
+                }
+
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayCell.appendChild(dayNumber);
+
+                // Add habit dots
+                const dotsContainer = document.createElement('div');
+                dotsContainer.className = 'habit-dots-container';
+
+                habits.forEach((habit) => {
+                    const key = getDayKey(habit.id, day);
+                    const isActive = dailyData[key] || false;
+
+                    const dot = document.createElement('div');
+                    dot.className = 'habit-dot';
+                    if (isActive) dot.classList.add('active');
+                    dot.style.backgroundColor = habit.color;
+                    dot.style.opacity = isActive ? '1' : '0.35';
+
+                    dot.addEventListener('click', () => {
+                        toggleDay(habit.id, day);
+                    });
+
+                    dotsContainer.appendChild(dot);
+                });
+
+                dayCell.appendChild(dotsContainer);
+                gridCalendar.appendChild(dayCell);
+            }
+
+            renderLegend();
+        }
+
+        function renderLegend() {
+            const legend = document.getElementById('legend');
+            let html = '<strong>Legend:</strong><br>';
+            habits.forEach(habit => {
+                html += `<div class="legend-item">
+                    <div class="legend-dot" style="background-color: ${habit.color}"></div>
+                    <span>${habit.name}</span>
+                </div>`;
+            });
+            legend.innerHTML = html;
+        }
+
+        function toggleDay(habitId, day) {
+            const key = getDayKey(habitId, day);
+            dailyData[key] = !dailyData[key];
+            saveData();
+            renderCalendar();
+            renderStats();
+            renderHabits();
+        }
+
+        function renderStats() {
+            const statsContainer = document.getElementById('statsContainer');
+            statsContainer.innerHTML = '';
+
+            habits.forEach(habit => {
+                const streak = calculateStreak(habit.id);
+                const completion = calculateCompletion(habit.id);
+
+                const statCard = document.createElement('div');
+                statCard.className = 'stat-card';
+
+                const streakLabel = document.createElement('div');
+                streakLabel.className = 'stat-label';
+                streakLabel.textContent = habit.name + ' - Streak';
+
+                const streakValue = document.createElement('div');
+                streakValue.className = 'stat-value';
+                streakValue.textContent = streak + ' days';
+                streakValue.style.color = habit.color;
+
+                const completionLabel = document.createElement('div');
+                completionLabel.className = 'stat-label';
+                completionLabel.style.marginTop = '15px';
+                completionLabel.textContent = 'Monthly Completion';
+
+                const completionValue = document.createElement('div');
+                completionValue.className = 'stat-value';
+                completionValue.textContent = completion + '%';
+                completionValue.style.color = habit.color;
+
+                const statBar = document.createElement('div');
+                statBar.className = 'stat-bar';
+                const statBarFill = document.createElement('div');
+                statBarFill.className = 'stat-bar-fill';
+                statBarFill.style.backgroundColor = habit.color;
+                statBarFill.style.width = completion + '%';
+                statBar.appendChild(statBarFill);
+
+                statCard.appendChild(streakLabel);
+                statCard.appendChild(streakValue);
+                statCard.appendChild(completionLabel);
+                statCard.appendChild(completionValue);
+                statCard.appendChild(statBar);
+
+                statsContainer.appendChild(statCard);
+            });
+        }
+
+        // Calculations
+        function calculateStreak(habitId) {
+            let streak = 0;
+            const today = new Date();
+            let checkDate = new Date(today);
+
+            for (let i = 0; i < 365; i++) {
+                const dayOfMonth = checkDate.getDate();
+                const monthKey = `${checkDate.getFullYear()}-${checkDate.getMonth()}-`;
+                const key = `${monthKey}${habitId}-${dayOfMonth}`;
+
+                if (dailyData[key]) {
+                    streak++;
+                } else {
+                    break;
+                }
+
+                checkDate.setDate(checkDate.getDate() - 1);
+            }
+
+            return streak;
+        }
+
+        function calculateCompletion(habitId) {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            let completed = 0;
+            const monthKey = getMonthKey(currentDate);
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const key = `${monthKey}${habitId}-${day}`;
+                if (dailyData[key]) {
+                    completed++;
+                }
+            }
+
+            return Math.round((completed / daysInMonth) * 100);
+        }
+
+        function updateMonthDisplay() {
+            const monthDisplay = document.getElementById('monthDisplay');
+            monthDisplay.textContent = currentDate.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        // Watch for month changes
+        const observer = setInterval(() => {
+            updateMonthDisplay();
+        }, 100);
+
+        // Initial render
+        updateMonthDisplay();
+        init();
+
+        // Add keyboard shortcuts for testing
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && e.ctrlKey) {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+                renderStats();
+                updateMonthDisplay();
+            }
+            if (e.key === 'ArrowRight' && e.ctrlKey) {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+                renderStats();
+                updateMonthDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
